@@ -106,10 +106,10 @@ pub(crate) fn select_pssh(
             (DrmSystem::Widevine, MediaStreamDRMType::Widevine { pssh }) => pssh.first(),
             _ => None,
         })
-        .ok_or_else(|| Error::License(drm::Error::License))?;
+        .ok_or_else(|| initialization_error("the stream has none for the selected system"))?;
     base64::engine::general_purpose::STANDARD
         .decode(encoded)
-        .map_err(|_| Error::License(drm::Error::License))
+        .map_err(|_| initialization_error("malformed base64"))
 }
 
 pub(crate) fn license_endpoint(
@@ -119,18 +119,31 @@ pub(crate) fn license_endpoint(
 ) -> Result<String, Error> {
     let endpoint = endpoint_override.unwrap_or(&playback_drm.drm_url).trim();
     if endpoint.is_empty() {
-        return Err(Error::License(drm::Error::License));
+        return Err(unrecognized_endpoint());
     }
     if endpoint_override.is_some() || system.matches_name(playback_drm.name.trim()) {
         return Ok(endpoint.to_string());
     }
-    let (base, advertised_name) = endpoint
-        .rsplit_once('/')
-        .ok_or_else(|| Error::License(drm::Error::License))?;
+    // Query parameters belong to the advertised system, so they are not carried over.
+    let path = endpoint.split_once('?').map_or(endpoint, |(path, _)| path);
+    let (base, advertised_name) = path.rsplit_once('/').ok_or_else(unrecognized_endpoint)?;
     if playback_drm.name.trim().is_empty()
         || !advertised_name.eq_ignore_ascii_case(playback_drm.name.trim())
     {
-        return Err(Error::License(drm::Error::License));
+        return Err(unrecognized_endpoint());
     }
     Ok(format!("{base}/{}", system.endpoint_name()))
 }
+
+fn initialization_error(reason: &str) -> Error {
+    Error::License(drm::Error::Initialization(reason.to_string()))
+}
+
+fn unrecognized_endpoint() -> Error {
+    Error::License(drm::Error::Transport(
+        "unrecognized license endpoint".to_string(),
+    ))
+}
+
+#[cfg(test)]
+mod tests;

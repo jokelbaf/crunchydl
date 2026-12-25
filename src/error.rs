@@ -178,7 +178,7 @@ pub enum Error {
     Manifest(String),
 
     /// Acquiring a DRM license failed.
-    #[error("license error")]
+    #[error("license error: {0}")]
     License(#[from] drm::Error),
 
     /// No content key was found for a track's default key id.
