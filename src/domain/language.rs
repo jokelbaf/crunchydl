@@ -33,6 +33,7 @@ pub fn locale_display_name(locale: &Locale) -> String {
         Locale::zh_TW => "中文 (國語)",
         Locale::ko_KR => "한국어",
         Locale::th_TH => "ไทย",
+        Locale::tl_PH => "Filipino",
         Locale::ja_JP => "Japanese",
         Locale::Custom(value) => value,
     };

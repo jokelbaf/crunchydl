@@ -10,7 +10,8 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use crunchyroll_rs::Locale;
-use crunchyroll_rs::media::{MediaStreamDRMType, StreamDrm, StreamPlatform};
+use crunchyroll_rs::auth::DevicePlatform;
+use crunchyroll_rs::media::{MediaStreamDRMType, StreamDrm};
 use drm::{ContentKey, ContentType, DrmProvider, DrmRequest, inspect_encryption};
 use matroska_writer as mkv;
 use media::{Codec, FragmentedMp4, TrackKind};

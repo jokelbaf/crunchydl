@@ -186,7 +186,7 @@ impl ResolvedMedia {
             episode_number: episode.episode_number,
             sequence_number: episode.sequence_number,
             is_special: episode.episode_number.is_none(),
-            duration: millis_to_duration(episode.duration.num_milliseconds()),
+            duration: millis_to_duration(episode.duration.as_millis()),
             audio_locale: Some(episode.audio_locale.clone()),
             subtitle_locales: episode.subtitle_locales.clone(),
             is_premium_only: episode.is_premium_only,
@@ -211,7 +211,7 @@ impl ResolvedMedia {
             episode_number: None,
             sequence_number: 0.0,
             is_special: false,
-            duration: millis_to_duration(movie.duration.num_milliseconds()),
+            duration: millis_to_duration(movie.duration.as_millis()),
             audio_locale: None,
             subtitle_locales: Vec::new(),
             is_premium_only: movie.is_premium_only,
@@ -242,7 +242,7 @@ impl ResolvedMedia {
             episode_number: None,
             sequence_number: music_video.sequence_number,
             is_special: false,
-            duration: millis_to_duration(music_video.duration.num_milliseconds()),
+            duration: millis_to_duration(music_video.duration.as_millis()),
             audio_locale: None,
             subtitle_locales: Vec::new(),
             is_premium_only: music_video.is_premium_only,
@@ -270,6 +270,6 @@ fn non_empty(value: &str) -> Option<String> {
     }
 }
 
-fn millis_to_duration(millis: i64) -> Duration {
+fn millis_to_duration(millis: i128) -> Duration {
     Duration::from_millis(u64::try_from(millis).unwrap_or(0))
 }

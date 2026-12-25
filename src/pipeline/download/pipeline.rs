@@ -6,7 +6,7 @@ use super::*;
 pub(crate) async fn execute_pipeline(
     api: &ProductionApi,
     crunchyroll: &crunchyroll_rs::Crunchyroll,
-    platform: &StreamPlatform,
+    platform: &DevicePlatform,
     runtime: &RuntimeConfiguration,
     request: &DownloadRequest,
     media: &ResolvedMedia,

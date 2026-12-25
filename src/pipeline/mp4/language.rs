@@ -22,6 +22,7 @@ pub(super) fn iso639_2(locale: &Locale) -> &'static str {
         "ta" => "tam",
         "te" => "tel",
         "th" => "tha",
+        "tl" => "tgl",
         "tr" => "tur",
         "vi" => "vie",
         "zh" => "zho",

@@ -21,8 +21,10 @@ pub(crate) enum Error {
     CredentialStore,
     #[error("not logged in; run `crunchydl login` first")]
     NotLoggedIn,
-    #[error("login failed; verify the credentials and try again")]
+    #[error("Crunchyroll rejected the token; log in again in your browser and copy a new one")]
     LoginFailed,
+    #[error("the session token is malformed; copy the value of the `etp_rt` cookie")]
+    InvalidToken,
     #[error("the saved session expired; run `crunchydl login` again")]
     SessionExpired,
     #[error("Crunchyroll API error: {0}")]
@@ -52,8 +54,8 @@ pub(crate) enum Error {
     Download(crunchydl::Error),
     #[error("{0} queued download(s) failed; inspect the queue and retry")]
     QueueFailed(usize),
-    #[error("password input failed")]
-    PasswordInput,
+    #[error("session token input failed")]
+    TokenInput,
     #[error("terminal input failed")]
     TerminalInput,
 }
@@ -70,6 +72,7 @@ impl Error {
             Self::NotLoggedIn | Self::SessionExpired | Self::LoginFailed => 3,
             Self::InvalidConfig { .. }
             | Self::InvalidLocale(_)
+            | Self::InvalidToken
             | Self::InvalidTarget(_)
             | Self::DrmNotConfigured
             | Self::CannotDetectDrmBackend

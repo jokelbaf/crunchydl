@@ -148,13 +148,3 @@ pub(crate) fn validate_format_arguments(arguments: &DownloadArguments) -> Result
     }
     Ok(())
 }
-
-pub(crate) fn prompt(label: &str) -> Result<String> {
-    print!("{label}");
-    io::stdout().flush().map_err(|_| Error::TerminalInput)?;
-    let mut value = String::new();
-    io::stdin()
-        .read_line(&mut value)
-        .map_err(|_| Error::TerminalInput)?;
-    Ok(value.trim().to_string())
-}

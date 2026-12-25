@@ -2,15 +2,14 @@
 
 use super::args::{
     Arguments, BrowseArguments, BrowseKind, Command, ConfigArguments, ConfigCommand,
-    DownloadArguments, LoginArguments, QueueArguments, QueueCommand, SearchArguments, TargetKind,
+    DownloadArguments, QueueArguments, QueueCommand, SearchArguments, TargetKind,
 };
 
-use std::io::{self, IsTerminal, Write};
+use std::io::{self, IsTerminal};
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use crunchyroll_rs::{Crunchyroll, Locale};
-use zeroize::Zeroizing;
 
 use crate::config::{Config, DrmBackend};
 use crate::error::{Error, Result};
@@ -24,7 +23,7 @@ use crate::queue::{Queue, QueueFormat, QueueItem, QueueSelection, QueueState};
 
 pub(crate) async fn run(arguments: Arguments, paths: AppPaths) -> Result<()> {
     match arguments.command {
-        Some(Command::Login(arguments)) => login(&paths, arguments).await,
+        Some(Command::Login) => login(&paths).await,
         Some(Command::Logout) => logout(&paths).await,
         Some(Command::Status) => status(&paths).await,
         Some(Command::Search(arguments)) => search(&paths, arguments).await,
@@ -45,7 +44,7 @@ mod queue_runner;
 pub(crate) use catalog::{
     browse, login, logout, print_actions, print_list_heading, search, status, terminal_width,
 };
-pub(crate) use config::{config, parse_locales, prompt, validate_format_arguments};
+pub(crate) use config::{config, parse_locales, validate_format_arguments};
 pub(crate) use download::{compact_path, download, queue};
 pub(crate) use drm::downloader;
 pub(crate) use queue_runner::{run_queue, run_queue_with_sink};

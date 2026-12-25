@@ -23,31 +23,8 @@ impl CatalogItem {
         match value {
             SearchMediaCollection::Series(series) => Self::from_search_series(series),
             SearchMediaCollection::Episode(episode) => Self::from_search_episode(episode),
-            SearchMediaCollection::MovieListing(listing) => {
-                Self::from_search_movie_listing(listing)
-            }
-            SearchMediaCollection::MusicVideo(video) => Self::from_search_music_video(video),
-            SearchMediaCollection::Concert(concert) => Self {
-                id: concert.id.clone(),
-                kind: CatalogKind::Concert,
-                target: None,
-                title: concert.title.clone(),
-                description: concert.description.clone(),
-                extended_description: None,
-                images: thumbnail_images(&concert.images.thumbnail),
-                rating: None,
-                release_year: None,
-                season_number: None,
-                episode_number: None,
-                season_count: None,
-                episode_count: None,
-                duration_millis: duration_millis(concert.duration.num_milliseconds()),
-                premium_only: concert.is_premium_only,
-                is_subbed: false,
-                is_dubbed: false,
-                audio_locales: Vec::new(),
-                subtitle_locales: Vec::new(),
-            },
+            SearchMediaCollection::Movie(movie) => Self::from_search_movie(movie),
+            SearchMediaCollection::Music(music) => Self::from_search_music(music),
         }
     }
 
@@ -136,7 +113,7 @@ impl CatalogItem {
             episode_number: episode_label(episode),
             season_count: None,
             episode_count: None,
-            duration_millis: duration_millis(episode.duration.num_milliseconds()),
+            duration_millis: duration_millis(episode.duration.as_millis()),
             premium_only: episode.is_premium_only,
             is_subbed: episode.is_subbed,
             is_dubbed: episode.is_dubbed,
@@ -205,14 +182,17 @@ impl CatalogItem {
     }
 
     /// Convert movie-listing search metadata, including rating.
+    ///
+    /// Search endpoints describe movie listings with the series shape, so
+    /// premium status and season or episode counts are not reported here.
     #[must_use]
-    pub fn from_search_movie_listing(listing: &SearchMovieListing) -> Self {
-        let mut item = Self::from_movie_listing(listing);
-        item.rating = Some(CatalogRating::Stars {
-            average: listing.search_rating.average,
-            total: Some(listing.search_rating.total),
-        });
-        item
+    pub fn from_search_movie(movie: &SearchMovie) -> Self {
+        Self {
+            kind: CatalogKind::MovieListing,
+            season_count: None,
+            episode_count: None,
+            ..Self::from_search_series(movie)
+        }
     }
 
     /// Convert movie metadata.
@@ -232,7 +212,7 @@ impl CatalogItem {
             episode_number: None,
             season_count: None,
             episode_count: None,
-            duration_millis: duration_millis(movie.duration.num_milliseconds()),
+            duration_millis: duration_millis(movie.duration.as_millis()),
             premium_only: movie.is_premium_only,
             is_subbed: movie.is_subbed,
             is_dubbed: movie.is_dubbed,
@@ -258,7 +238,7 @@ impl CatalogItem {
             episode_number: None,
             season_count: None,
             episode_count: None,
-            duration_millis: duration_millis(video.duration.num_milliseconds()),
+            duration_millis: duration_millis(video.duration.as_millis()),
             premium_only: video.is_premium_only,
             is_subbed: false,
             is_dubbed: false,
@@ -267,9 +247,38 @@ impl CatalogItem {
         }
     }
 
-    /// Convert music-video search metadata.
+    /// Convert concert metadata.
     #[must_use]
-    pub fn from_search_music_video(video: &SearchMusicVideo) -> Self {
-        Self::from_music_video(video)
+    pub fn from_concert(concert: &Concert) -> Self {
+        Self {
+            id: concert.id.clone(),
+            kind: CatalogKind::Concert,
+            target: None,
+            title: concert.title.clone(),
+            description: concert.description.clone(),
+            extended_description: None,
+            images: thumbnail_images(&concert.images.thumbnail),
+            rating: None,
+            release_year: None,
+            season_number: None,
+            episode_number: None,
+            season_count: None,
+            episode_count: None,
+            duration_millis: duration_millis(concert.duration.as_millis()),
+            premium_only: concert.is_premium_only,
+            is_subbed: false,
+            is_dubbed: false,
+            audio_locales: Vec::new(),
+            subtitle_locales: Vec::new(),
+        }
+    }
+
+    /// Convert music-video or concert search metadata.
+    #[must_use]
+    pub fn from_search_music(music: &SearchMusic) -> Self {
+        match &music.music_type {
+            SearchMusicType::MusicVideo(video) => Self::from_music_video(video),
+            SearchMusicType::Concert(concert) => Self::from_concert(concert),
+        }
     }
 }

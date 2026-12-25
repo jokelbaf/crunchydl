@@ -25,7 +25,7 @@ pub(crate) use types::{PlannedSource, PreparedPlan, PreparedSubtitle, SourceSegm
 
 pub(crate) async fn prepare<A: CrunchyrollApi>(
     api: &A,
-    platform: &crunchyroll_rs::media::StreamPlatform,
+    platform: &crunchyroll_rs::auth::DevicePlatform,
     media: &ResolvedMedia,
     options: &PlanningOptions,
     cancellation: &CancellationToken,
@@ -42,7 +42,7 @@ pub(crate) async fn prepare<A: CrunchyrollApi>(
 
 pub(crate) async fn prepare_with_guard<A: CrunchyrollApi>(
     api: &A,
-    platform: &crunchyroll_rs::media::StreamPlatform,
+    platform: &crunchyroll_rs::auth::DevicePlatform,
     media: &ResolvedMedia,
     options: &PlanningOptions,
     cancellation: &CancellationToken,

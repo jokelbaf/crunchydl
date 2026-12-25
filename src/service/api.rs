@@ -4,7 +4,8 @@
 //! can be exercised against fixtures without network access. [`ProductionApi`]
 //! forwards to a real, authenticated client.
 
-use crunchyroll_rs::media::{SkipEvents, Stream, StreamData, StreamDrm, StreamPlatform};
+use crunchyroll_rs::auth::DevicePlatform;
+use crunchyroll_rs::media::{SkipEvents, Stream, StreamData, StreamDrm};
 use crunchyroll_rs::{Crunchyroll, Episode, Movie, MovieListing, MusicVideo, Season, Series};
 
 use crate::error::Error;
@@ -59,7 +60,7 @@ pub(crate) trait CrunchyrollApi {
     async fn open_playback(
         &self,
         content_id: &str,
-        platform: &StreamPlatform,
+        platform: &DevicePlatform,
     ) -> Result<Self::Session, Error>;
     /// Copy safe selection metadata out of an open session.
     fn session_metadata(&self, session: &Self::Session) -> SessionMetadata;
@@ -138,7 +139,7 @@ impl CrunchyrollApi for ProductionApi {
     async fn open_playback(
         &self,
         content_id: &str,
-        platform: &StreamPlatform,
+        platform: &DevicePlatform,
     ) -> Result<Self::Session, Error> {
         Ok(Stream::from_id(&self.crunchyroll, content_id, platform).await?)
     }

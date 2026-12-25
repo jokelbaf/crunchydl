@@ -1,5 +1,6 @@
 use crunchyroll_rs::Locale;
-use crunchyroll_rs::media::{StreamData, StreamPlatform};
+use crunchyroll_rs::auth::DevicePlatform;
+use crunchyroll_rs::media::StreamData;
 
 use crate::api::{CrunchyrollApi, SessionMetadata};
 use crate::{CancellationToken, Error};
@@ -20,7 +21,7 @@ impl<'a, A: CrunchyrollApi> SessionGuard<'a, A> {
     pub(crate) async fn open(
         &mut self,
         content_id: &str,
-        platform: &StreamPlatform,
+        platform: &DevicePlatform,
         cancellation: &CancellationToken,
     ) -> Result<usize, Error> {
         cancellation.check()?;

@@ -1,9 +1,10 @@
 //! Catalog item conversion, artwork selection, and rating normalization.
 
 use crunchyroll_rs::media::EpisodeRating;
+use crunchyroll_rs::search::SearchMediaCollection;
 use crunchyroll_rs::{Episode, Series};
 
-use crunchydl::{CatalogImageKind, CatalogItem, CatalogRating, MediaTarget};
+use crunchydl::{CatalogImageKind, CatalogItem, CatalogKind, CatalogRating, MediaTarget};
 
 #[test]
 fn episode_catalog_item_keeps_artwork_and_download_target() {
@@ -55,4 +56,54 @@ fn episode_vote_rating_becomes_an_approval_percentage() {
             total: Some(1250),
         })
     );
+}
+
+#[test]
+fn searched_movie_listing_is_browsable_without_series_counts() {
+    let result: SearchMediaCollection = serde_json::from_str(
+        r#"{
+                "type":"movie_listing","id":"M1","title":"Movie","description":"Short",
+                "series_launch_year":2016,"audio_locales":["ja-JP"],
+                "rating":{"average":"4.8","total":321}
+            }"#,
+    )
+    .unwrap();
+    let item = CatalogItem::from_search(&result);
+    assert_eq!(item.kind, CatalogKind::MovieListing);
+    assert_eq!(item.target, None);
+    assert_eq!(item.release_year, Some(2016));
+    assert_eq!((item.season_count, item.episode_count), (None, None));
+    assert_eq!(
+        item.rating,
+        Some(CatalogRating::Stars {
+            average: 4.8,
+            total: Some(321),
+        })
+    );
+}
+
+#[test]
+fn searched_music_keeps_videos_downloadable_and_concerts_informational() {
+    let parse = |document: &str| {
+        let result: SearchMediaCollection = serde_json::from_str(document).unwrap();
+        CatalogItem::from_search(&result)
+    };
+    let video = parse(
+        r#"{
+                "type":"musicVideo","id":"MV1","title":"Song","durationMs":60000,
+                "animeIds":[],
+                "availability":{"startDate":"2020-01-01T00:00:00Z","endDate":"2030-01-01T00:00:00Z"}
+            }"#,
+    );
+    assert_eq!(video.kind, CatalogKind::MusicVideo);
+    assert_eq!(video.target, Some(MediaTarget::MusicVideo("MV1".into())));
+    assert_eq!(video.duration_millis, Some(60_000));
+    let concert = parse(
+        r#"{
+                "type":"musicConcert","id":"MC1","title":"Live","durationMs":60000,
+                "availability":{"startDate":"2020-01-01T00:00:00Z","endDate":"2030-01-01T00:00:00Z"}
+            }"#,
+    );
+    assert_eq!(concert.kind, CatalogKind::Concert);
+    assert_eq!(concert.target, None);
 }

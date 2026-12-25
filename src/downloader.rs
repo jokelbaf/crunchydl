@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use crunchyroll_rs::Crunchyroll;
-use crunchyroll_rs::media::StreamPlatform;
+use crunchyroll_rs::auth::DevicePlatform;
 
 use crate::api;
 use crate::api::ProductionApi;
@@ -22,7 +22,7 @@ use crate::{
 pub struct Downloader {
     api: ProductionApi,
     crunchyroll: Crunchyroll,
-    platform: StreamPlatform,
+    platform: DevicePlatform,
     runtime: download::RuntimeConfiguration,
 }
 
@@ -31,15 +31,15 @@ impl Downloader {
     #[must_use]
     pub fn builder(crunchyroll: Crunchyroll) -> DownloaderBuilder {
         DownloaderBuilder {
+            platform: crunchyroll.device_platform(),
             crunchyroll,
-            platform: StreamPlatform::default(),
             runtime: download::RuntimeConfiguration::default(),
         }
     }
 
-    /// The stream platform playback sessions will be opened with.
+    /// The device platform playback sessions will be opened with.
     #[must_use]
-    pub fn stream_platform(&self) -> &StreamPlatform {
+    pub fn device_platform(&self) -> &DevicePlatform {
         &self.platform
     }
 
@@ -192,16 +192,18 @@ impl Downloader {
 /// Builder for [`Downloader`].
 pub struct DownloaderBuilder {
     crunchyroll: Crunchyroll,
-    platform: StreamPlatform,
+    platform: DevicePlatform,
     runtime: download::RuntimeConfiguration,
 }
 
 impl DownloaderBuilder {
-    /// Set the stream platform playback sessions will be opened with.
+    /// Override the device platform playback sessions will be opened with.
     ///
-    /// Defaults to [`StreamPlatform::TvAndroid`].
+    /// Defaults to the platform the client was authenticated for. Crunchyroll
+    /// rejects playback requests whose platform differs from the one the
+    /// session was issued to, so an override is rarely useful.
     #[must_use]
-    pub fn stream_platform(mut self, platform: StreamPlatform) -> Self {
+    pub fn device_platform(mut self, platform: DevicePlatform) -> Self {
         self.platform = platform;
         self
     }

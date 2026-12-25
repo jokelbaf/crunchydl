@@ -3,7 +3,10 @@ use super::*;
 pub(crate) async fn run(paths: &AppPaths) -> Result<()> {
     let client = match crate::auth::restore(paths).await {
         Ok(client) => client,
-        Err(Error::NotLoggedIn | Error::SessionExpired) => login_before_tui(paths).await?,
+        Err(Error::NotLoggedIn | Error::SessionExpired) => {
+            println!("Welcome to crunchydl - sign in to continue.\n");
+            crate::login::sign_in(paths).await?
+        }
         Err(error) => return Err(error),
     };
     let account = account_summary(&client).await;
@@ -73,18 +76,4 @@ fn search_wakeup(app: &App) -> Duration {
         .map_or(Duration::from_secs(3600), |deadline| {
             deadline.saturating_duration_since(Instant::now())
         })
-}
-
-async fn login_before_tui(paths: &AppPaths) -> Result<crunchyroll_rs::Crunchyroll> {
-    println!("Welcome to crunchydl - sign in to continue.\n");
-    print!("Email: ");
-    io::Write::flush(&mut io::stdout()).map_err(|_| Error::TerminalInput)?;
-    let mut email = String::new();
-    io::stdin()
-        .read_line(&mut email)
-        .map_err(|_| Error::TerminalInput)?;
-    let password = rpassword::prompt_password("Password: ")
-        .map(zeroize::Zeroizing::new)
-        .map_err(|_| Error::PasswordInput)?;
-    crate::auth::login(paths, email.trim(), password).await
 }

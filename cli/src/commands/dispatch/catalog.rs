@@ -2,15 +2,8 @@
 
 use super::*;
 
-pub(crate) async fn login(paths: &AppPaths, arguments: LoginArguments) -> Result<()> {
-    let email = match arguments.email {
-        Some(email) => email,
-        None => prompt("Email: ")?,
-    };
-    let password = rpassword::prompt_password("Password: ")
-        .map(Zeroizing::new)
-        .map_err(|_| Error::PasswordInput)?;
-    let client = crate::auth::login(paths, email.trim(), password).await?;
+pub(crate) async fn login(paths: &AppPaths) -> Result<()> {
+    let client = crate::login::sign_in(paths).await?;
     print_account(&account_summary(&client).await);
     Ok(())
 }

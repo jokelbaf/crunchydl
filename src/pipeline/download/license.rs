@@ -4,7 +4,7 @@ use super::*;
 
 pub(crate) struct PlaybackRefresher<'a> {
     api: &'a ProductionApi,
-    platform: &'a StreamPlatform,
+    platform: &'a DevicePlatform,
     media: &'a ResolvedMedia,
     options: &'a PlanningOptions,
     cancellation: &'a CancellationToken,
@@ -14,7 +14,7 @@ pub(crate) struct PlaybackRefresher<'a> {
 impl<'a> PlaybackRefresher<'a> {
     pub(crate) fn new(
         api: &'a ProductionApi,
-        platform: &'a StreamPlatform,
+        platform: &'a DevicePlatform,
         media: &'a ResolvedMedia,
         options: &'a PlanningOptions,
         cancellation: &'a CancellationToken,

@@ -3,9 +3,9 @@
 use crunchyroll_rs::common::Image;
 use crunchyroll_rs::media::{EpisodeRating, Rating};
 use crunchyroll_rs::search::{
-    SearchEpisode, SearchMediaCollection, SearchMovieListing, SearchMusicVideo, SearchSeries,
+    SearchEpisode, SearchMediaCollection, SearchMovie, SearchMusic, SearchMusicType, SearchSeries,
 };
-use crunchyroll_rs::{Episode, Locale, Movie, MovieListing, MusicVideo, Season, Series};
+use crunchyroll_rs::{Concert, Episode, Locale, Movie, MovieListing, MusicVideo, Season, Series};
 
 use crate::MediaTarget;
 
@@ -172,7 +172,7 @@ fn unique_locales(locales: impl IntoIterator<Item = Locale>) -> Vec<Locale> {
     locales
 }
 
-fn duration_millis(value: i64) -> Option<u64> {
+fn duration_millis(value: i128) -> Option<u64> {
     u64::try_from(value).ok()
 }
 

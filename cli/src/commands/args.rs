@@ -17,8 +17,11 @@ pub(crate) struct Arguments {
 
 #[derive(Debug, Subcommand)]
 pub(super) enum Command {
-    /// Sign in and save only the rotated refresh token in the OS credential store.
-    Login(LoginArguments),
+    /// Sign in with the `etp_rt` cookie of a browser logged in to Crunchyroll.
+    ///
+    /// The cookie is read from a hidden prompt, or from standard input when it
+    /// is piped. Only the session token is saved, in the OS credential store.
+    Login,
     /// Delete the saved account session.
     Logout,
     /// Validate the saved login and show subscription status.
@@ -33,13 +36,6 @@ pub(super) enum Command {
     Queue(QueueArguments),
     /// Inspect or update non-secret preferences.
     Config(ConfigArguments),
-}
-
-#[derive(Debug, Args)]
-pub(super) struct LoginArguments {
-    /// Account email. Prompted when omitted.
-    #[arg(long)]
-    pub(super) email: Option<String>,
 }
 
 #[derive(Debug, Args)]

@@ -240,6 +240,7 @@ pub(crate) fn language(locale: &Locale) -> mkv::Language {
         "ta" => "tam",
         "te" => "tel",
         "th" => "tha",
+        "tl" => "tgl",
         "tr" => "tur",
         "vi" => "vie",
         "zh" => "chi",

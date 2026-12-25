@@ -1,7 +1,8 @@
 //! Redacted playback capability inspection for interactive frontends.
 
 use crunchyroll_rs::Locale;
-use crunchyroll_rs::media::{MediaStreamDRM, MediaStreamDRMType, StreamData, StreamPlatform};
+use crunchyroll_rs::auth::DevicePlatform;
+use crunchyroll_rs::media::{MediaStreamDRM, MediaStreamDRMType, StreamData};
 
 use crate::api::{ApiSubtitle, CrunchyrollApi};
 use crate::session::SessionGuard;
@@ -92,7 +93,7 @@ pub struct MediaCapabilities {
 
 pub(crate) async fn inspect<A: CrunchyrollApi>(
     api: &A,
-    platform: &StreamPlatform,
+    platform: &DevicePlatform,
     media: &ResolvedMedia,
     cancellation: &CancellationToken,
 ) -> Result<MediaCapabilities, Error> {
@@ -122,7 +123,7 @@ pub(crate) async fn inspect<A: CrunchyrollApi>(
 
 async fn inspect_version<A: CrunchyrollApi>(
     api: &A,
-    platform: &StreamPlatform,
+    platform: &DevicePlatform,
     version: &crate::ResolvedVersion,
     cancellation: &CancellationToken,
 ) -> Result<VersionCapabilities, Error> {

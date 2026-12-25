@@ -5,7 +5,7 @@ use super::*;
 pub(crate) async fn run(
     api: &ProductionApi,
     crunchyroll: &crunchyroll_rs::Crunchyroll,
-    platform: &StreamPlatform,
+    platform: &DevicePlatform,
     runtime: &RuntimeConfiguration,
     request: DownloadRequest,
 ) -> Result<DownloadResult, Error> {
@@ -37,7 +37,7 @@ pub(crate) async fn run(
 pub(crate) async fn run_inner(
     api: &ProductionApi,
     crunchyroll: &crunchyroll_rs::Crunchyroll,
-    platform: &StreamPlatform,
+    platform: &DevicePlatform,
     runtime: &RuntimeConfiguration,
     request: DownloadRequest,
     states: &StateEmitter,
@@ -109,7 +109,7 @@ pub(crate) async fn run_inner(
 pub(crate) async fn run_prepared(
     api: &ProductionApi,
     crunchyroll: &crunchyroll_rs::Crunchyroll,
-    platform: &StreamPlatform,
+    platform: &DevicePlatform,
     runtime: &RuntimeConfiguration,
     request: &DownloadRequest,
     media: &ResolvedMedia,

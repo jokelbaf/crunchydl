@@ -6,7 +6,7 @@ mod error;
 
 pub(crate) use app::{auth, catalog, config, paths, queue, thumbnail};
 pub(crate) use commands as command;
-pub(crate) use ui::{presentation, tui};
+pub(crate) use ui::{login, presentation, tui};
 mod ui;
 
 use clap::Parser;
