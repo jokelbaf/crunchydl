@@ -23,7 +23,7 @@
 <a href=#23 id=23 data-nosnippet>23</a>        <span class="kw">let </span>positive = vote_count(value.get(<span class="string">"up"</span>)<span class="question-mark">?</span>)<span class="question-mark">?</span>;
 <a href=#24 id=24 data-nosnippet>24</a>        <span class="kw">let </span>negative = vote_count(value.get(<span class="string">"down"</span>)<span class="question-mark">?</span>)<span class="question-mark">?</span>;
 <a href=#25 id=25 data-nosnippet>25</a>        <span class="kw">let </span>votes = positive + negative;
-<a href=#26 id=26 data-nosnippet>26</a>        (votes &gt; <span class="number">0.0</span>).then(|| <span class="self">Self</span>::Approval {
+<a href=#26 id=26 data-nosnippet>26</a>        (votes &gt; <span class="number">0.0</span>).then_some(<span class="self">Self</span>::Approval {
 <a href=#27 id=27 data-nosnippet>27</a>            percentage: positive * <span class="number">100.0 </span>/ votes,
 <a href=#28 id=28 data-nosnippet>28</a>            total,
 <a href=#29 id=29 data-nosnippet>29</a>        })
