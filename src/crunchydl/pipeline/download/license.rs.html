@@ -106,10 +106,10 @@
 <a href=#106 id=106 data-nosnippet>106</a>            (DrmSystem::Widevine, MediaStreamDRMType::Widevine { pssh }) =&gt; pssh.first(),
 <a href=#107 id=107 data-nosnippet>107</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
 <a href=#108 id=108 data-nosnippet>108</a>        })
-<a href=#109 id=109 data-nosnippet>109</a>        .ok_or_else(|| Error::License(drm::Error::License))<span class="question-mark">?</span>;
+<a href=#109 id=109 data-nosnippet>109</a>        .ok_or_else(|| initialization_error(<span class="string">"the stream has none for the selected system"</span>))<span class="question-mark">?</span>;
 <a href=#110 id=110 data-nosnippet>110</a>    base64::engine::general_purpose::STANDARD
 <a href=#111 id=111 data-nosnippet>111</a>        .decode(encoded)
-<a href=#112 id=112 data-nosnippet>112</a>        .map_err(|<span class="kw">_</span>| Error::License(drm::Error::License))
+<a href=#112 id=112 data-nosnippet>112</a>        .map_err(|<span class="kw">_</span>| initialization_error(<span class="string">"malformed base64"</span>))
 <a href=#113 id=113 data-nosnippet>113</a>}
 <a href=#114 id=114 data-nosnippet>114</a>
 <a href=#115 id=115 data-nosnippet>115</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>license_endpoint(
@@ -119,19 +119,32 @@
 <a href=#119 id=119 data-nosnippet>119</a>) -&gt; <span class="prelude-ty">Result</span>&lt;String, Error&gt; {
 <a href=#120 id=120 data-nosnippet>120</a>    <span class="kw">let </span>endpoint = endpoint_override.unwrap_or(<span class="kw-2">&amp;</span>playback_drm.drm_url).trim();
 <a href=#121 id=121 data-nosnippet>121</a>    <span class="kw">if </span>endpoint.is_empty() {
-<a href=#122 id=122 data-nosnippet>122</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(Error::License(drm::Error::License));
+<a href=#122 id=122 data-nosnippet>122</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(unrecognized_endpoint());
 <a href=#123 id=123 data-nosnippet>123</a>    }
 <a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">if </span>endpoint_override.is_some() || system.matches_name(playback_drm.name.trim()) {
 <a href=#125 id=125 data-nosnippet>125</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(endpoint.to_string());
 <a href=#126 id=126 data-nosnippet>126</a>    }
-<a href=#127 id=127 data-nosnippet>127</a>    <span class="kw">let </span>(base, advertised_name) = endpoint
-<a href=#128 id=128 data-nosnippet>128</a>        .rsplit_once(<span class="string">'/'</span>)
-<a href=#129 id=129 data-nosnippet>129</a>        .ok_or_else(|| Error::License(drm::Error::License))<span class="question-mark">?</span>;
+<a href=#127 id=127 data-nosnippet>127</a>    <span class="comment">// Query parameters belong to the advertised system, so they are not carried over.
+<a href=#128 id=128 data-nosnippet>128</a>    </span><span class="kw">let </span>path = endpoint.split_once(<span class="string">'?'</span>).map_or(endpoint, |(path, <span class="kw">_</span>)| path);
+<a href=#129 id=129 data-nosnippet>129</a>    <span class="kw">let </span>(base, advertised_name) = path.rsplit_once(<span class="string">'/'</span>).ok_or_else(unrecognized_endpoint)<span class="question-mark">?</span>;
 <a href=#130 id=130 data-nosnippet>130</a>    <span class="kw">if </span>playback_drm.name.trim().is_empty()
 <a href=#131 id=131 data-nosnippet>131</a>        || !advertised_name.eq_ignore_ascii_case(playback_drm.name.trim())
 <a href=#132 id=132 data-nosnippet>132</a>    {
-<a href=#133 id=133 data-nosnippet>133</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(Error::License(drm::Error::License));
+<a href=#133 id=133 data-nosnippet>133</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(unrecognized_endpoint());
 <a href=#134 id=134 data-nosnippet>134</a>    }
 <a href=#135 id=135 data-nosnippet>135</a>    <span class="prelude-val">Ok</span>(<span class="macro">format!</span>(<span class="string">"{base}/{}"</span>, system.endpoint_name()))
 <a href=#136 id=136 data-nosnippet>136</a>}
+<a href=#137 id=137 data-nosnippet>137</a>
+<a href=#138 id=138 data-nosnippet>138</a><span class="kw">fn </span>initialization_error(reason: <span class="kw-2">&amp;</span>str) -&gt; Error {
+<a href=#139 id=139 data-nosnippet>139</a>    Error::License(drm::Error::Initialization(reason.to_string()))
+<a href=#140 id=140 data-nosnippet>140</a>}
+<a href=#141 id=141 data-nosnippet>141</a>
+<a href=#142 id=142 data-nosnippet>142</a><span class="kw">fn </span>unrecognized_endpoint() -&gt; Error {
+<a href=#143 id=143 data-nosnippet>143</a>    Error::License(drm::Error::Transport(
+<a href=#144 id=144 data-nosnippet>144</a>        <span class="string">"unrecognized license endpoint"</span>.to_string(),
+<a href=#145 id=145 data-nosnippet>145</a>    ))
+<a href=#146 id=146 data-nosnippet>146</a>}
+<a href=#147 id=147 data-nosnippet>147</a>
+<a href=#148 id=148 data-nosnippet>148</a><span class="attr">#[cfg(test)]
+<a href=#149 id=149 data-nosnippet>149</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>
