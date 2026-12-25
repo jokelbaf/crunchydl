@@ -1,2 +1,2 @@
-window.ALL_CRATES = ["crunchydl","drm","matroska","media"];
-//{"start":21,"fragment_lengths":[11,6,11,8]}
+window.ALL_CRATES = [{"c":"crunchydl"},{"c":"drm"},{"c":"matroska"},{"c":"media"}];
+//{"start":21,"fragment_lengths":[17,12,17,14]}
