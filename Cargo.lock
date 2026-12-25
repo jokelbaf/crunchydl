@@ -2699,7 +2699,6 @@ name = "matroska"
 version = "0.2.0"
 dependencies = [
  "matroska 0.30.1",
- "media",
  "thiserror 2.0.24",
 ]
 

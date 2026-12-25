@@ -23,7 +23,7 @@ impl CatalogRating {
         let positive = vote_count(value.get("up")?)?;
         let negative = vote_count(value.get("down")?)?;
         let votes = positive + negative;
-        (votes > 0.0).then(|| Self::Approval {
+        (votes > 0.0).then_some(Self::Approval {
             percentage: positive * 100.0 / votes,
             total,
         })
